@@ -3,6 +3,94 @@
 // =========================================================
 
 const STORAGE_KEY = 'konichigo_hk_state_v1';
+const AUTH_SESSION_KEY = 'konichigo_hk_authenticated_v1';
+const PASSWORD_HASH = '0c0902428f07fd49a08684c62e34020e5c4f67b184fdc878aa4bf5c7082bf6da';
+
+function initAuth() {
+  const gate = document.getElementById('auth-gate');
+  const form = document.getElementById('auth-form');
+  const password = document.getElementById('auth-password');
+  const toggle = document.getElementById('btn-auth-toggle-vis');
+  const submit = document.getElementById('btn-auth-submit');
+  const error = document.getElementById('auth-error');
+
+  function showError(message) {
+    error.textContent = message;
+    error.hidden = false;
+  }
+
+  function setLocked(locked) {
+    document.body.classList.toggle('auth-locked', locked);
+    gate.hidden = !locked;
+    password.value = '';
+    password.type = 'password';
+    toggle.setAttribute('aria-pressed', 'false');
+    toggle.setAttribute('aria-label', '顯示密碼');
+    error.hidden = true;
+    if (locked) password.focus();
+  }
+
+  toggle.addEventListener('click', () => {
+    const show = password.type === 'password';
+    password.type = show ? 'text' : 'password';
+    toggle.setAttribute('aria-pressed', String(show));
+    toggle.setAttribute('aria-label', show ? '隱藏密碼' : '顯示密碼');
+    password.focus();
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    error.hidden = true;
+    if (!password.value) {
+      showError('請輸入密碼。');
+      password.focus();
+      return;
+    }
+
+    submit.disabled = true;
+    try {
+      if (!window.crypto || !window.crypto.subtle) {
+        showError('瀏覽器無法驗證密碼，請使用支援安全連線嘅瀏覽器。');
+        return;
+      }
+      const bytes = new TextEncoder().encode(password.value);
+      const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+      const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+      if (hash !== PASSWORD_HASH) {
+        password.value = '';
+        showError('密碼錯誤，請再試一次。');
+        password.focus();
+        return;
+      }
+      sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+      setLocked(false);
+    } catch (e) {
+      console.error('無法登入:', e);
+      showError('無法驗證或儲存登入狀態，請檢查瀏覽器設定後再試。');
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  document.getElementById('btn-logout').addEventListener('click', () => {
+    try {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      setLocked(true);
+    } catch (e) {
+      console.error('無法清除登入狀態:', e);
+      setLocked(true);
+      showError('無法清除登入狀態，請關閉分頁以完成登出。');
+    }
+  });
+
+  try {
+    setLocked(sessionStorage.getItem(AUTH_SESSION_KEY) !== '1');
+  } catch (e) {
+    console.error('無法讀取登入狀態:', e);
+    setLocked(true);
+    showError('無法讀取登入狀態，請檢查瀏覽器儲存設定。');
+  }
+}
 
 const state = {
   activeTab: 'chart',
@@ -1325,6 +1413,7 @@ function initApp() {
 
   // 全域鍵盤快捷鍵
   window.addEventListener('keydown', e => {
+    if (document.body.classList.contains('auth-locked')) return;
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
 
     const zoomModalOpen = !document.getElementById('vocab-zoom-modal').hidden;
@@ -1363,4 +1452,7 @@ function initApp() {
   renderVocab();
 }
 
-document.addEventListener('DOMContentLoaded', initApp);
+document.addEventListener('DOMContentLoaded', () => {
+  initAuth();
+  initApp();
+});

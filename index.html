@@ -9,7 +9,52 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="auth-locked">
+  <!-- 密碼登入畫面 -->
+  <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
+    <div class="auth-card" id="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo auth-logo" aria-hidden="true">⛩️</div>
+        <h2 id="auth-title">港日通 <span class="brand-en">Kōnichi-Go!</span></h2>
+        <span class="hk-badge">地道廣東話版</span>
+      </div>
+
+      <p class="auth-subtitle">請輸入存取密碼，解鎖五十音同旅遊日文學習內容。</p>
+
+      <form class="auth-form" id="auth-form" novalidate>
+        <label class="auth-label" for="auth-password">存取密碼</label>
+        <div class="auth-input-wrap">
+          <input
+            type="password"
+            id="auth-password"
+            class="auth-input"
+            placeholder="輸入密碼..."
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            class="auth-toggle-vis"
+            id="btn-auth-toggle-vis"
+            aria-label="顯示密碼"
+            aria-pressed="false"
+            title="顯示／隱藏密碼"
+          >
+            👁️
+          </button>
+        </div>
+
+        <p class="auth-error" id="auth-error" role="alert" aria-live="polite" hidden></p>
+
+        <button type="submit" class="btn btn-primary auth-submit" id="btn-auth-submit">
+          🔓 解鎖進入學習
+        </button>
+      </form>
+
+      <p class="auth-note">登入狀態會保留到關閉分頁為止</p>
+    </div>
+  </section>
+
   <!-- 頂部導航及狀態列 -->
   <header class="app-header">
     <div class="header-inner">
@@ -56,6 +101,12 @@
         <!-- 深淺色模式 -->
         <button class="ctrl-btn icon-only" id="btn-theme" title="切換深色／淺色模式" aria-label="切換深色或淺色模式">
           <span id="theme-icon">🌙</span>
+        </button>
+
+        <!-- 鎖定／登出 -->
+        <button class="ctrl-btn" id="btn-logout" type="button" title="鎖定畫面並登出">
+          <span aria-hidden="true">🔒</span>
+          <span class="ctrl-text">登出</span>
         </button>
       </div>
     </div>

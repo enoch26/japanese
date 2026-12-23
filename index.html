@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>港日通 Kōnichi-Go!｜香港人專屬・地道廣東話學日文五十音</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 頂部導航及狀態列 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">⛩️</div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>港日通 <span class="brand-en">Kōnichi-Go!</span></h1>
+            <span class="hk-badge">地道廣東話版</span>
+          </div>
+          <p class="brand-subtitle">香港人零基礎學日文・五十音・諧音助記・旅遊常用句</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- 學習進度 -->
+        <div class="mastery-pill" id="mastery-summary" title="你已經掌握嘅清音假名數量">
+          <div class="mastery-info">
+            <span class="mastery-label">清音進度</span>
+            <span class="mastery-count"><strong id="mastery-count-num">0</strong> / 46</span>
+          </div>
+          <div class="mastery-bar-bg">
+            <div class="mastery-bar-fill" id="mastery-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button class="ctrl-btn" id="btn-reset-progress" type="button" title="清除學習進度、收藏詞彙及測驗紀錄，保留語速、字體及主題設定">
+          <span aria-hidden="true">↺</span>
+          <span>重設進度</span>
+        </button>
+
+        <!-- 語速切換 -->
+        <button class="ctrl-btn" id="btn-speech-rate" title="切換日文發音速度">
+          <span id="speech-rate-icon">🐇</span>
+          <span class="ctrl-text" id="speech-rate-label">正常語速</span>
+        </button>
+
+        <!-- 日文字體切換 (印刷體 vs 手寫教科書體) -->
+        <button class="ctrl-btn" id="btn-font-style" title="切換印刷體與手寫體（睇清楚 き・さ・り 手寫點樣分開）">
+          <span>✍️</span>
+          <span class="ctrl-text" id="font-style-label">印刷體</span>
+        </button>
+
+        <!-- 深淺色模式 -->
+        <button class="ctrl-btn icon-only" id="btn-theme" title="切換深色／淺色模式" aria-label="切換深色或淺色模式">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 主導航分頁 -->
+    <nav class="main-nav" aria-label="主要功能選單">
+      <button class="nav-tab active" data-tab="chart">
+        <span class="nav-icon">🎌</span>
+        <span class="nav-label">五十音圖表</span>
+      </button>
+      <button class="nav-tab" data-tab="flashcards">
+        <span class="nav-icon">🃏</span>
+        <span class="nav-label">閃卡溫習</span>
+      </button>
+      <button class="nav-tab" data-tab="quiz">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-label">測驗道場</span>
+      </button>
+      <button class="nav-tab" data-tab="vocab">
+        <span class="nav-icon">🗣️</span>
+        <span class="nav-label">基礎詞彙 & 常用句</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="app-main">
+    <!-- ==================== 1. 五十音互動圖表 ==================== -->
+    <section id="view-chart" class="view-section active">
+      <div class="section-toolbar">
+        <div class="subtab-group" role="tablist">
+          <button class="subtab-btn active" data-chart-type="seion">清音 (基本46音)</button>
+          <button class="subtab-btn" data-chart-type="dakuon">濁音・半濁音 (25音)</button>
+          <button class="subtab-btn" data-chart-type="yoon">拗音組合 (33音)</button>
+          <button class="subtab-btn highlight-tab" data-chart-type="confusing">⚠️ 易撈亂假名攻略</button>
+        </div>
+
+        <div class="chart-filters" id="chart-filter-bar">
+          <div class="segmented-control" role="group" aria-label="假名顯示模式">
+            <button class="seg-btn active" data-script-mode="both">平 + 片雙顯</button>
+            <button class="seg-btn" data-script-mode="hira">淨睇平假名 (あ)</button>
+            <button class="seg-btn" data-script-mode="kata">淨睇片假名 (ア)</button>
+          </div>
+
+          <label class="toggle-label">
+            <input type="checkbox" id="chk-show-hk" checked />
+            <span>顯示廣東話諧音</span>
+          </label>
+
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="chart-search" placeholder="搵假名 / 羅馬音 / 廣東話..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- 貼士橫額 -->
+      <div class="tip-banner" id="chart-tip-banner">
+        <div class="tip-banner-content">
+          <span class="tip-badge">港人學日文優勢</span>
+          <p>平假名由<strong>漢字草書</strong>演變，片假名由<strong>漢字偏旁部首</strong>演變！撳任何一張假名卡，即刻聽真人級發音、睇<strong>廣東話諧音貼士</strong>同<strong>漢字字源口訣</strong>。撳每行左邊嘅「🔊 連播」仲可以成行跟住讀！</p>
+        </div>
+      </div>
+
+      <!-- 圖表內容容器 -->
+      <div id="kana-grid-container" class="kana-grid-wrapper"></div>
+    </section>
+
+    <!-- ==================== 2. 閃卡溫習 (Flashcards) ==================== -->
+    <section id="view-flashcards" class="view-section">
+      <div class="flashcard-layout">
+        <div class="fc-sidebar card-panel">
+          <h3>🃏 閃卡設定</h3>
+          <div class="form-group">
+            <label for="fc-deck-select">溫習範圍</label>
+            <select id="fc-deck-select" class="select-input">
+              <option value="seion">清音 (基本 46 音)</option>
+              <option value="unmastered">🔥 只溫「未識」嘅清音</option>
+              <option value="dakuon">濁音・半濁音 (25 音)</option>
+              <option value="yoon">拗音組合 (33 音)</option>
+              <option value="vocab">🗣️ 基礎詞彙 & 常用句 (108 句)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="fc-front-mode">卡片正面顯示</label>
+            <select id="fc-front-mode" class="select-input">
+              <option value="hira">平假名 (例如：あ)</option>
+              <option value="kata">片假名 (例如：ア)</option>
+              <option value="audio">🎧 純聽音估字 (訓練順風耳)</option>
+            </select>
+          </div>
+
+          <div class="fc-actions-side">
+            <button class="btn btn-secondary" id="btn-fc-shuffle">🔀 隨機洗牌</button>
+            <button class="btn btn-outline" id="btn-fc-reset">🔄 由頭開始</button>
+          </div>
+
+          <div class="fc-stats-box">
+            <div class="fc-stat-item">
+              <span class="fc-stat-num" id="fc-progress-text">1 / 46</span>
+              <span class="fc-stat-label">目前進度</span>
+            </div>
+            <div class="fc-stat-item">
+              <span class="fc-stat-num text-success" id="fc-known-count">0</span>
+              <span class="fc-stat-label">今輪已識</span>
+            </div>
+            <div class="fc-stat-item">
+              <span class="fc-stat-num text-warning" id="fc-review-count">0</span>
+              <span class="fc-stat-label">需要再溫</span>
+            </div>
+          </div>
+
+          <div class="keyboard-hints">
+            <p>⌨️ <strong>鍵盤快捷鍵：</strong></p>
+            <ul>
+              <li><kbd>Space</kbd> 翻轉卡片</li>
+              <li><kbd>←</kbd> 未熟再溫 · <kbd>→</kbd> 識咗啦</li>
+              <li><kbd>R</kbd> 重播日文發音</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 3D 閃卡舞台 -->
+        <div class="fc-stage-area">
+          <div class="fc-scene">
+            <div class="flashcard-3d" id="flashcard-3d" tabindex="0" role="button" aria-label="撳呢度翻轉閃卡">
+              <!-- 正面 -->
+              <div class="fc-face fc-front">
+                <div class="fc-top-meta">
+                  <span class="fc-row-tag" id="fc-front-row">あ行</span>
+                  <span class="fc-mastery-tag" id="fc-front-mastered">未標記</span>
+                </div>
+                <div class="fc-main-display" id="fc-front-char">あ</div>
+                <button class="btn-audio-circle" id="btn-fc-front-audio" title="聽發音">🔊 聽讀音</button>
+                <p class="fc-flip-hint">👆 撳張卡或者按 Space 睇答案同廣東話助記</p>
+              </div>
+
+              <!-- 背面 -->
+              <div class="fc-face fc-back">
+                <div class="fc-back-header">
+                  <div class="fc-back-chars">
+                    <div class="fc-char-pair">
+                      <span class="fc-sub-label">平假名</span>
+                      <span class="fc-back-big jp-font" id="fc-back-hira">あ</span>
+                    </div>
+                    <div class="fc-char-pair">
+                      <span class="fc-sub-label">片假名</span>
+                      <span class="fc-back-big jp-font" id="fc-back-kata">ア</span>
+                    </div>
+                    <div class="fc-char-pair">
+                      <span class="fc-sub-label">羅馬音</span>
+                      <span class="fc-back-romaji" id="fc-back-romaji">a</span>
+                    </div>
+                  </div>
+                  <button class="btn-audio-pill" id="btn-fc-back-audio">🔊 發音</button>
+                </div>
+
+                <div class="fc-back-body">
+                  <div class="fc-info-block hk-pron-block">
+                    <span class="info-tag">🗣️ 廣東話近似音</span>
+                    <strong id="fc-back-hkpron">阿 (aa1)</strong>
+                    <p id="fc-back-prontip"></p>
+                  </div>
+
+                  <div class="fc-info-block mnemonic-block" id="fc-back-mnemonic-box">
+                    <span class="info-tag">🧠 港式記憶口訣 & 字源</span>
+                    <p id="fc-back-mnemonic"></p>
+                  </div>
+
+                  <div class="fc-info-block words-block" id="fc-back-words-box">
+                    <span class="info-tag">📖 代表單字（撳字聽聲）</span>
+                    <div class="fc-word-chips" id="fc-back-words"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 閃卡底部操作掣 -->
+          <div class="fc-bottom-controls">
+            <button class="btn btn-review" id="btn-fc-again">
+              <span>🔄 未熟，陣間再溫</span>
+            </button>
+            <button class="btn btn-flip" id="btn-fc-flip">
+              <span>🔁 翻轉卡片</span>
+            </button>
+            <button class="btn btn-known" id="btn-fc-know">
+              <span>✅ 識咗啦！（標記已掌握）</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 互動測驗道場 (Quiz & Matching) ==================== -->
+    <section id="view-quiz" class="view-section">
+      <!-- 模式選擇與設定 -->
+      <div class="quiz-header-panel card-panel">
+        <div class="quiz-modes" role="tablist">
+          <button class="quiz-mode-btn active" data-qmode="kana-to-romaji">
+            <span class="qm-icon">👀</span>
+            <div>
+              <strong>睇字揀音</strong>
+              <small>睇假名揀羅馬音＋廣東話諧音</small>
+            </div>
+          </button>
+          <button class="quiz-mode-btn" data-qmode="romaji-to-kana">
+            <span class="qm-icon">🔤</span>
+            <div>
+              <strong>睇音揀字</strong>
+              <small>睇讀音揀返啱嘅平／片假名</small>
+            </div>
+          </button>
+          <button class="quiz-mode-btn" data-qmode="audio-to-kana">
+            <span class="qm-icon">🎧</span>
+            <div>
+              <strong>順風耳聽音揀字</strong>
+              <small>聽日文發音揀返正確假名</small>
+            </div>
+          </button>
+          <button class="quiz-mode-btn" data-qmode="matching">
+            <span class="qm-icon">⚡</span>
+            <div>
+              <strong>極速配對消消樂</strong>
+              <small>平假名 × 片假名 × 讀音計時挑戰</small>
+            </div>
+          </button>
+        </div>
+
+        <div class="quiz-settings-row">
+          <div class="q-setting">
+            <label for="quiz-scope">出題範圍：</label>
+            <select id="quiz-scope" class="select-input">
+              <option value="seion-all">清音全部 (46音)</option>
+              <option value="seion-first">清音上半場：あ行 〜 な行 (25音)</option>
+              <option value="seion-second">清音下半場：は行 〜 ん (21音)</option>
+              <option value="confusing-focus">🔥 港人常錯特訓 (シ/ツ/ソ/ン/ね/れ/わ/る/ろ)</option>
+              <option value="dakuon">濁音・半濁音 (25音)</option>
+              <option value="yoon">拗音組合 (33音)</option>
+              <option value="vocab">🗣️ 基礎詞彙 & 常用句挑戰 (108句)</option>
+            </select>
+          </div>
+
+          <div class="q-setting">
+            <label for="quiz-script">字體：</label>
+            <select id="quiz-script" class="select-input">
+              <option value="hira">平假名 (あ)</option>
+              <option value="kata">片假名 (ア)</option>
+              <option value="mixed">平片假名混合</option>
+            </select>
+          </div>
+
+          <div class="quiz-scoreboard">
+            <div class="score-pill streak-pill">
+              <span>🔥 連中</span>
+              <strong id="q-streak">0</strong>
+            </div>
+            <div class="score-pill">
+              <span>🏆 最高連中</span>
+              <strong id="q-best-streak">0</strong>
+            </div>
+            <div class="score-pill">
+              <span>🎯 準確率</span>
+              <strong id="q-accuracy">--%</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 四選一測驗擂台 -->
+      <div id="quiz-mc-arena" class="quiz-arena card-panel">
+        <div class="q-prompt-area">
+          <span class="q-badge" id="q-type-badge">題目</span>
+          <div class="q-question-display jp-font" id="q-question-main">あ</div>
+          <div class="q-question-sub" id="q-question-sub">呢個假名點讀？</div>
+          <button class="btn-audio-pill" id="btn-q-replay-audio" style="display: none;">🔊 再聽一次發音</button>
+        </div>
+
+        <div class="q-options-grid" id="q-options-grid"></div>
+
+        <!-- 答題後解說回饋 -->
+        <div class="q-feedback-box" id="q-feedback-box" hidden>
+          <div class="q-feedback-content">
+            <div class="q-fb-title" id="q-fb-title"></div>
+            <p class="q-fb-detail" id="q-fb-detail"></p>
+          </div>
+          <button class="btn btn-primary" id="btn-q-next">下一題 ➡️</button>
+        </div>
+      </div>
+
+      <!-- 配對消消樂擂台 -->
+      <div id="quiz-match-arena" class="quiz-arena card-panel" hidden>
+        <div class="match-top-bar">
+          <div class="match-info">
+            <span>⏱️ 用時：<strong id="match-timer">0.0s</strong></span>
+            <span>👆 步數：<strong id="match-moves">0</strong></span>
+            <span>✨ 剩餘：<strong id="match-remaining">6</strong> 對</span>
+          </div>
+          <button class="btn btn-secondary" id="btn-match-restart">🔄 開新一局</button>
+        </div>
+        <p class="match-instruction">將對應嘅 <strong>平假名、片假名、或者羅馬讀音</strong> 配對埋一齊！</p>
+        <div class="match-grid" id="match-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 基礎詞彙及旅遊常用句 ==================== -->
+    <section id="view-vocab" class="view-section">
+      <div class="section-toolbar">
+        <div class="subtab-group" id="vocab-cat-tabs" role="tablist">
+          <button class="subtab-btn active" data-vcat="all">全部 (108)</button>
+          <button class="subtab-btn" data-vcat="greetings">👋 打招呼 & 禮貌 (12)</button>
+          <button class="subtab-btn" data-vcat="dining">🍜 餐廳 & 居酒屋 (14)</button>
+          <button class="subtab-btn" data-vcat="shopping">🛍️ 買嘢 & 便利店 (12)</button>
+          <button class="subtab-btn" data-vcat="travel">🚆 交通 & 問路 (12)</button>
+          <button class="subtab-btn" data-vcat="hotel">🏨 酒店 & 溫泉 (8)</button>
+          <button class="subtab-btn" data-vcat="emergency">🏥 藥妝 & 求助 (8)</button>
+          <button class="subtab-btn" data-vcat="numbers">🔢 數字、時間 & 星期 (10)</button>
+          <button class="subtab-btn" data-vcat="daily">👨‍👩‍👧 稱呼、天氣 & 方位 (8)</button>
+          <button class="subtab-btn highlight-tab" data-vcat="kanji">🎌 港日漢字陷阱 (14)</button>
+          <button class="subtab-btn highlight-tab" data-vcat="slang">🔥 動漫 & 潮語 (10)</button>
+          <button class="subtab-btn" data-vcat="saved">⭐ 我嘅收藏 (<span id="saved-vocab-count">0</span>)</button>
+        </div>
+
+        <div class="search-box vocab-search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="vocab-search" placeholder="搜尋廣東話（如：埋單、走蔥、叮熱、退稅、膠袋、拉麵加底、紅蘿蔔）或日文..." />
+        </div>
+      </div>
+
+      <div class="tip-banner">
+        <div class="tip-banner-content">
+          <span class="tip-badge">遊日實戰貼士</span>
+          <p>除咗有齊<strong>廣東話諧音速記</strong>同<strong>文化避坑指南</strong>，餐廳／便利店常用句仲附有<strong>「👂 店員可能會問你」</strong>原聲示範！去日本如果突然口啞啞，撳一下卡片右下角嘅<strong>「📱 放大指俾店員睇」</strong>，即刻變身全螢幕溝通卡！</p>
+        </div>
+      </div>
+
+      <div class="vocab-grid" id="vocab-grid"></div>
+    </section>
+  </main>
+
+  <!-- ==================== 旅行手指指放大卡 Modal ==================== -->
+  <div class="modal-backdrop" id="vocab-zoom-modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-card zoom-modal-card">
+      <button class="modal-close" id="btn-zoom-close" aria-label="關閉">✕</button>
+      <div class="zoom-badge">📱 旅行手指指溝通卡（直接俾店員／司機睇）</div>
+      <div class="zoom-jp-text jp-font" id="zoom-jp-text">お会計をお願いします</div>
+      <div class="zoom-romaji-text" id="zoom-romaji-text">Okaikei o onegaishimasu</div>
+      <div class="zoom-hk-box">
+        <div class="zoom-hk-meaning" id="zoom-hk-meaning">🇭🇰 唔該埋單！</div>
+        <div class="zoom-hk-pron" id="zoom-hk-pron">🗣️ 廣東話諧音：哦卡衣騎 哦 哦呢嘎衣詩媽思</div>
+      </div>
+      <div class="zoom-actions">
+        <button class="btn btn-primary" id="btn-zoom-speak-normal">🔊 播放日文語音俾對方聽</button>
+        <button class="btn btn-secondary" id="btn-zoom-speak-slow">🐢 慢速跟讀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 假名詳細解說 Modal ==================== -->
+  <div class="modal-backdrop" id="kana-modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-card">
+      <button class="modal-close" id="btn-modal-close" aria-label="關閉">✕</button>
+
+      <div class="modal-header-row">
+        <span class="modal-row-badge" id="modal-row-name">あ行 (母音)</span>
+        <button class="btn-master-toggle" id="btn-modal-master">
+          <span id="modal-master-icon">⭕</span>
+          <span id="modal-master-text">標記為「識咗」</span>
+        </button>
+      </div>
+
+      <div class="modal-kana-showcase">
+        <div class="modal-kana-box">
+          <span class="modal-kana-label">平假名 (Hiragana)</span>
+          <div class="modal-kana-char jp-font" id="modal-hira">あ</div>
+        </div>
+        <div class="modal-kana-box">
+          <span class="modal-kana-label">片假名 (Katakana)</span>
+          <div class="modal-kana-char jp-font" id="modal-kata">ア</div>
+        </div>
+      </div>
+
+      <div class="modal-audio-bar">
+        <div class="modal-romaji-badge">
+          羅馬音：<strong id="modal-romaji">a</strong>
+        </div>
+        <button class="btn btn-primary" id="btn-modal-speak-normal">🔊 正常發音</button>
+        <button class="btn btn-secondary" id="btn-modal-speak-slow">🐢 慢速聽清</button>
+      </div>
+
+      <div class="modal-info-sections">
+        <div class="modal-section hk-box">
+          <h4>🗣️ 廣東話近似音 & 發音秘訣</h4>
+          <div class="hk-pron-large" id="modal-hk-pron">阿 (aa1)</div>
+          <p id="modal-pron-tip"></p>
+        </div>
+
+        <div class="modal-section mnemonic-box" id="modal-origin-section">
+          <h4>🧠 漢字字源 & 港式記憶口訣</h4>
+          <p class="origin-text" id="modal-origin"></p>
+          <p class="mnemonic-text" id="modal-mnemonic"></p>
+        </div>
+
+        <div class="modal-section words-section">
+          <h4>📖 常用單字例子（撳單字即刻聽發音）</h4>
+          <div class="modal-words-list" id="modal-words-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer-nav">
+        <button class="btn btn-outline" id="btn-modal-prev">⬅️ 上一個假名</button>
+        <button class="btn btn-outline" id="btn-modal-next">下一個假名 ➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部資訊 -->
+  <footer class="app-footer">
+    <p>⛩️ <strong>港日通 Kōnichi-Go!</strong> — 專為香港人設計嘅地道廣東話日文自學 App｜學習進度自動儲存在瀏覽器</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
